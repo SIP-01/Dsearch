@@ -20,6 +20,7 @@ import ProtocolSip02 from "./pages/ProtocolSip02";
 import CommunityPage from "./pages/Community";
 import DashboardPage from "./pages/Dashboard";
 import DocsPage from "./pages/Docs";
+import KnowledgeVaultPage from "./pages/KnowledgeVault";
 import { NIP19Page } from "./pages/NIP19Page";
 import NotFound from "./pages/NotFound";
 
@@ -44,6 +45,7 @@ export function AppRouter() {
         <Route path="/protocol/sip-01" element={<ProtocolSip01 />} />
         <Route path="/protocol/sip-02" element={<ProtocolSip02 />} />
         <Route path="/community" element={<CommunityPage />} />
+        <Route path="/knowledge-vault" element={<KnowledgeVaultPage />} />
         <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/docs" element={<DocsPage />} />
         {/* Hidden owner console — not linked in any nav */}

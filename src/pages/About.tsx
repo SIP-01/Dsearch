@@ -113,6 +113,7 @@ export default function About() {
                 { name: 'Indexstr', desc: 'The heavyweight distributed indexer — curated collections, deterministic sharding, enrichment.', to: '/build/indexstr' },
                 { name: 'SIP Relays', desc: 'Validating, searchable, federating index relays — one-click Cloudflare, self-hosted VPS/Docker, or Android.', to: '/build/relay' },
                 { name: 'Network', desc: 'Live view of the shared index: relays, indexers, observations.', to: '/network' },
+                { name: 'Open Knowledge Vault', desc: 'Rights-aware catalogue, verified Blossom replicas and signed Nsite publication.', to: '/knowledge-vault' },
               ].map((item) => (
                 <Link key={item.name} to={item.to} className="flex items-start gap-3 p-3 rounded-lg border border-border/50 hover:border-primary/30 hover:bg-primary/5 transition-colors group">
                   <span className="text-primary/70 mt-0.5 shrink-0 group-hover:text-primary transition-colors">→</span>

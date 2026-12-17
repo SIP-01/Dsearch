@@ -247,3 +247,9 @@ MIT
 ---
 
 *Vibed with [Shakespeare](https://shakespeare.diy)*
+
+## Open Knowledge Vault integration
+
+Dsearch now includes a `/knowledge-vault` ecosystem page linking to [Open Knowledge Vault](https://open-knowledge-vault-sip-01.vercel.app/). The Vault is the preservation layer for rights-cleared knowledge: bibliographic metadata, explicit rights evidence, SHA-256 verified Blossom replicas and signed Nsite snapshots.
+
+This is an ecosystem entry point, not yet a Vault event ingestion adapter. SIP-01 kind 39697 remains a web-observation event; Orbstr kind 39698 remains a separate capability profile; Vault NIP-5A kinds 35128/5128 and Blossom objects retain their own schemas and roles. Do not equate metadata discovery with permission to redistribute. Signing stays in NIP-07/NIP-55 signers; never collect an `nsec`.
