@@ -21,6 +21,7 @@ const HUB_LINKS = [
   { to: '/protocol', label: 'Protocol' },
   { to: '/dashboard', label: 'Dashboard' },
   { to: '/community', label: 'Community' },
+  { to: '/knowledge-vault', label: 'Vault' },
 ] as const;
 
 /** Everything reachable from the mobile menu. */
