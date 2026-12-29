@@ -1,0 +1,196 @@
+name: Android APK
+
+on:
+  push:
+    branches:
+      - main
+      - "android/**"
+    paths:
+      - "src/**"
+      - "public/**"
+      - "index.html"
+      - "capacitor.config.json"
+      - "package.json"
+      - "package-lock.json"
+      - "README.md"
+      - ".github/workflows/android-apk.yml"
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dsearch-android-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  detect-sip01:
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.check.outputs.changed }}
+    steps:
+      - name: Checkout source branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'schedule' && 'main' || github.ref }}
+
+      - name: Check canonical SIP-01 revision
+        id: check
+        shell: bash
+        run: |
+          if [ "${GITHUB_EVENT_NAME}" != "schedule" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          upstream_sha="$(git ls-remote https://github.com/SIP-01/SIP-01.git refs/heads/main | cut -f1)"
+          if [ -z "$upstream_sha" ]; then
+            echo "Could not read canonical SIP-01 main revision." >&2
+            exit 1
+          fi
+
+          readme="$(curl -fsSL https://raw.githubusercontent.com/SIP-01/SIP-01/main/README.md)"
+          upstream_version="$(printf '%s' "$readme" | sed -nE 's/.*submission-ready specification \(v([0-9]+\.[0-9]+).*/\1/p' | head -n1)"
+          if [ -z "$upstream_version" ]; then
+            echo "Could not identify the SIP-01 version from the canonical README." >&2
+            exit 1
+          fi
+
+          stored_sha="$(node -p "require('./public/sip01-revision.json').commit")"
+          if [ "$upstream_sha" = "$stored_sha" ]; then
+            echo "SIP-01 is unchanged at $upstream_sha"
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          export SIP01_SHA="$upstream_sha"
+          export SIP01_VERSION="$upstream_version"
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+
+          const version = process.env.SIP01_VERSION;
+          const commit = process.env.SIP01_SHA;
+          fs.writeFileSync(
+            'src/lib/sip01Version.ts',
+            `/** Canonical SIP-01 release metadata mirrored from SIP-01/SIP-01. */\nexport const SIP01_CURRENT_VERSION = '${version}';\nexport const SIP01_CANONICAL_REVISION = '${commit}';\n`,
+          );
+          fs.writeFileSync(
+            'public/sip01-revision.json',
+            JSON.stringify({
+              repository: 'SIP-01/SIP-01',
+              version,
+              wireSchema: '1',
+              commit,
+            }, null, 2) + '\n',
+          );
+          NODE
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/lib/sip01Version.ts public/sip01-revision.json
+          git commit -m "chore: sync canonical SIP-01 revision ${upstream_version}"
+          git push origin HEAD:main
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+  build-android:
+    needs: detect-sip01
+    if: github.event_name != 'schedule' || needs.detect-sip01.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'schedule' && 'main' || github.ref }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Install web dependencies
+        run: npm ci
+
+      - name: Install Capacitor 9 build tooling
+        run: npm install --no-save --package-lock=false @capacitor/core@^9 @capacitor/android@^9 @capacitor/cli@^9
+
+      - name: Type-check, test and build web app
+        run: npm test
+
+      - name: Generate the Android project
+        run: npx cap add android
+
+      - name: Sync the built Dsearch app into Android
+        run: npx cap sync android
+
+      - name: Set CI app version
+        env:
+          ANDROID_VERSION_CODE: ${{ github.run_number }}
+          ANDROID_VERSION_NAME: 0.1.${{ github.run_number }}
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+
+          const path = 'android/app/build.gradle';
+          let gradle = fs.readFileSync(path, 'utf8');
+          if (!/versionCode\s+\d+/.test(gradle) || !/versionName\s+['"][^'"]+['"]/.test(gradle)) {
+            throw new Error('Could not locate Android versionCode/versionName in generated Gradle file.');
+          }
+          gradle = gradle
+            .replace(/versionCode\s+\d+/, `versionCode ${process.env.ANDROID_VERSION_CODE}`)
+            .replace(/versionName\s+['"][^'"]+['"]/, `versionName "${process.env.ANDROID_VERSION_NAME}"`);
+          fs.writeFileSync(path, gradle);
+          NODE
+
+      - name: Assemble debug APK
+        working-directory: android
+        run: ./gradlew --no-daemon assembleDebug
+
+      - name: Create checksums and build metadata
+        env:
+          APP_VERSION: 0.1.${{ github.run_number }}
+          DSEARCH_COMMIT: ${{ github.sha }}
+        run: |
+          apk="android/app/build/outputs/apk/debug/app-debug.apk"
+          sha256sum "$apk" > "$apk.sha256"
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const sip = JSON.parse(fs.readFileSync('public/sip01-revision.json', 'utf8'));
+          fs.writeFileSync(
+            'android/app/build/outputs/apk/debug/build-info.json',
+            JSON.stringify({
+              app: 'Dsearch',
+              packageId: 'com.dsearch.app',
+              appVersion: process.env.APP_VERSION,
+              dsearchCommit: process.env.DSEARCH_COMMIT,
+              sip01Version: sip.version,
+              sip01Commit: sip.commit,
+              buildType: 'debug',
+            }, null, 2) + '\n',
+          );
+          NODE
+
+      - name: Upload installable debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: dsearch-android-debug-${{ github.run_number }}
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            android/app/build/outputs/apk/debug/app-debug.apk.sha256
+            android/app/build/outputs/apk/debug/build-info.json
+          if-no-files-found: error
+          retention-days: 30
