@@ -267,10 +267,17 @@ Use Node.js 24 or newer, Java 21, and an Android SDK installation. Then run:
 
 ```bash
 npm ci
-npm install --no-save --package-lock=false @capacitor/core@^9 @capacitor/android@^9 @capacitor/cli@^9
-npm run build
-npx cap add android
-npx cap sync android
+npm test
+mkdir -p .capacitor-build-tools
+cd .capacitor-build-tools
+npm init -y
+npm install --no-audit --no-fund @capacitor/core@^9 @capacitor/android@^9 @capacitor/cli@^9
+cd ..
+mkdir -p node_modules/@capacitor
+ln -s "$PWD/.capacitor-build-tools/node_modules/@capacitor/core" node_modules/@capacitor/core
+ln -s "$PWD/.capacitor-build-tools/node_modules/@capacitor/android" node_modules/@capacitor/android
+./.capacitor-build-tools/node_modules/.bin/cap add android
+./.capacitor-build-tools/node_modules/.bin/cap sync android
 cd android
 ./gradlew assembleDebug
 ```
