@@ -41,13 +41,6 @@ export interface EngineBranding {
 export interface EngineSearchConfig {
   /** SIP-01 community index is a first-class source. */
   sip01: boolean;
-  /**
-   * Indexer software id stamped as the `source` tag on every SIP-01
-   * kind 39697 observation this engine publishes (spec §6). One id per
-   * branded engine, so the network attributes contributions to this
-   * engine — not to any other engine running the same core.
-   */
-  indexerSource: string;
   /** Brave Search via the engine proxy (and/or a user BYOK key). */
   brave: boolean;
   /**
@@ -150,7 +143,6 @@ export const DSEARCH_PROFILE: EngineProfile = {
   },
   search: {
     sip01: true,
-    indexerSource: 'dsearch-web/1',
     brave: true,
     // Engines off by default (speed + least surprise): brave/parallel are
     // BYOK-dormant anyway; cached-index is the frozen legacy cache; the
