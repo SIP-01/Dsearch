@@ -134,17 +134,25 @@ jobs:
       - name: Install web dependencies
         run: npm ci
 
-      - name: Install Capacitor 9 build tooling
-        run: npm install --no-save --package-lock=false @capacitor/core@^9 @capacitor/android@^9 @capacitor/cli@^9
-
       - name: Type-check, test and build web app
         run: npm test
 
+      - name: Install Capacitor 9 build tooling in isolation
+        run: |
+          mkdir -p .capacitor-build-tools
+          cd .capacitor-build-tools
+          npm init -y
+          npm install --no-audit --no-fund @capacitor/core@^9 @capacitor/android@^9 @capacitor/cli@^9
+          cd "$GITHUB_WORKSPACE"
+          mkdir -p node_modules/@capacitor
+          ln -s "$GITHUB_WORKSPACE/.capacitor-build-tools/node_modules/@capacitor/core" node_modules/@capacitor/core
+          ln -s "$GITHUB_WORKSPACE/.capacitor-build-tools/node_modules/@capacitor/android" node_modules/@capacitor/android
+
       - name: Generate the Android project
-        run: npx cap add android
+        run: ./.capacitor-build-tools/node_modules/.bin/cap add android
 
       - name: Sync the built Dsearch app into Android
-        run: npx cap sync android
+        run: ./.capacitor-build-tools/node_modules/.bin/cap sync android
 
       - name: Set CI app version
         env:
