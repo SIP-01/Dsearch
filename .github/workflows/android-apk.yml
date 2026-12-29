@@ -169,6 +169,15 @@ jobs:
           </resources>
           XML
 
+      - name: Verify native app identity and launcher resources
+        run: |
+          grep -q '<string name="app_name">Desesrch-apk</string>' android/app/src/main/res/values/strings.xml
+          grep -q '"appName": "Desesrch-apk"' android/app/src/main/assets/capacitor.config.json
+          test -f android/app/src/main/res/drawable/ic_launcher_foreground.xml
+          test -f android/app/src/main/res/drawable/ic_launcher_background.xml
+          test -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          grep -q 'SystemBars' android/app/src/main/assets/capacitor.config.json
+
       - name: Set CI app version
         env:
           ANDROID_VERSION_CODE: ${{ github.run_number }}
