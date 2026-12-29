@@ -252,12 +252,12 @@ jobs:
 
           const path = 'android/app/build.gradle';
           let gradle = fs.readFileSync(path, 'utf8');
-          if (!/versionCode\\s+\\d+/.test(gradle) || !/versionName\\s+['\"][^'\"]+['\"]/.test(gradle)) {
+          if (!/versionCode\s+\d+/.test(gradle) || !/versionName\s+['\"][^'\"]+['\"]/.test(gradle)) {
             throw new Error('Could not locate Android versionCode/versionName in generated Gradle file.');
           }
           gradle = gradle
-            .replace(/versionCode\\s+\\d+/, `versionCode ${process.env.ANDROID_VERSION_CODE}`)
-            .replace(/versionName\\s+['\"][^'\"]+['\"]/, `versionName "${process.env.ANDROID_VERSION_NAME}"`);
+            .replace(/versionCode\s+\d+/, `versionCode ${process.env.ANDROID_VERSION_CODE}`)
+            .replace(/versionName\s+['\"][^'\"]+['\"]/, `versionName "${process.env.ANDROID_VERSION_NAME}"`);
           fs.writeFileSync(path, gradle);
           NODE
 
@@ -270,7 +270,7 @@ jobs:
           apk="android/app/build/outputs/apk/debug/app-debug.apk"
           aapt="$ANDROID_HOME/build-tools/36.0.0/aapt"
           "$aapt" dump badging "$apk" | tee /tmp/dsearch-apk-badging.txt
-          grep -Eq "^application-icon-[0-9]+:'res/mipmap-.*ic_launcher\\.png'$" /tmp/dsearch-apk-badging.txt
+          grep -Eq "^application-icon-[0-9]+:'res/mipmap-.*ic_launcher\.png'$" /tmp/dsearch-apk-badging.txt
 
       - name: Create checksums and build metadata
         env:
