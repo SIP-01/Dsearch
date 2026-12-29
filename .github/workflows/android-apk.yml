@@ -141,7 +141,7 @@ jobs:
         run: |
           mkdir -p .capacitor-build-tools
           cd .capacitor-build-tools
-          npm init -y
+          printf '{"name":"dsearch-capacitor-build-tools","private":true,"version":"1.0.0"}\n' > package.json
           npm install --no-audit --no-fund @capacitor/core@^9 @capacitor/android@^9 @capacitor/cli@^9
           cd "$GITHUB_WORKSPACE"
           mkdir -p node_modules/@capacitor
