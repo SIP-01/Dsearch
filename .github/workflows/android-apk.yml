@@ -237,8 +237,8 @@ jobs:
               adaptive = ET.parse(f"android/app/src/main/res/mipmap-anydpi-v26/{name}").getroot()
               children = {child.tag: child.attrib for child in adaptive}
               assert adaptive.tag == "adaptive-icon", name
-              assert children[android_ns + "foreground"][android_ns + "drawable"] == "@mipmap/ic_launcher_foreground"
-              assert children[android_ns + "background"][android_ns + "drawable"] == "@drawable/ic_launcher_background"
+              assert children["foreground"][android_ns + "drawable"] == "@mipmap/ic_launcher_foreground"
+              assert children["background"][android_ns + "drawable"] == "@drawable/ic_launcher_background"
           print("Native identity, manifest icon references and all launcher PNG densities verified.")
           PY
 
