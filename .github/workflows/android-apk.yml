@@ -96,6 +96,7 @@ jobs:
 
   build-android:
     needs: detect-sip01
+    timeout-minutes: 30
     if: github.event_name != 'schedule' || needs.detect-sip01.outputs.changed == 'true'
     runs-on: ubuntu-latest
     steps:
@@ -132,7 +133,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Install web dependencies
-        run: npm ci
+        run: npm ci --prefer-offline --no-audit --no-fund
 
       - name: Type-check, test and build web app
         run: npm test
@@ -142,7 +143,7 @@ jobs:
           mkdir -p .capacitor-build-tools
           cd .capacitor-build-tools
           printf '{"name":"dsearch-capacitor-build-tools","private":true,"version":"1.0.0"}\n' > package.json
-          npm install --no-audit --no-fund @capacitor/core@^9 @capacitor/android@^9 @capacitor/cli@^9
+          npm install --prefer-offline --no-audit --no-fund @capacitor/core@^9 @capacitor/android@^9 @capacitor/cli@^9
           cd "$GITHUB_WORKSPACE"
           mkdir -p node_modules/@capacitor
           ln -s "$GITHUB_WORKSPACE/.capacitor-build-tools/node_modules/@capacitor/core" node_modules/@capacitor/core
