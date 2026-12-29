@@ -270,7 +270,7 @@ jobs:
           apk="android/app/build/outputs/apk/debug/app-debug.apk"
           aapt="$ANDROID_HOME/build-tools/36.0.0/aapt"
           "$aapt" dump badging "$apk" | tee /tmp/dsearch-apk-badging.txt
-          grep -Eq "^application-icon-[0-9]+:'res/mipmap-.*ic_launcher\.png'$" /tmp/dsearch-apk-badging.txt
+          grep -Eq "^application-icon-[0-9]+:'res/mipmap-anydpi-v26/ic_launcher\.xml'$" /tmp/dsearch-apk-badging.txt
 
       - name: Create checksums and build metadata
         env:
