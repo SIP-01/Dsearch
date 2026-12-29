@@ -155,27 +155,17 @@ jobs:
       - name: Sync the built Dsearch app into Android
         run: ./.capacitor-build-tools/node_modules/.bin/cap sync android
 
+      - name: Install launcher image tooling
+        run: python3 -m pip install --break-system-packages --user Pillow
+
       - name: Install Dsearch Android icon and label assets
         run: |
+          python3 scripts/prepare-android-icons.py
           python3 - <<'PY'
           import pathlib
           import xml.etree.ElementTree as ET
 
           res = pathlib.Path("android/app/src/main/res")
-          (res / "drawable").mkdir(parents=True, exist_ok=True)
-          (res / "mipmap-anydpi-v26").mkdir(parents=True, exist_ok=True)
-          (res / "drawable/ic_launcher_background.xml").write_text(
-              pathlib.Path("android-icon-assets/drawable/ic_launcher_background.xml").read_text()
-          )
-          (res / "drawable/ic_launcher_foreground.xml").write_text(
-              pathlib.Path("android-icon-assets/drawable/ic_launcher_foreground.xml").read_text()
-          )
-          (res / "drawable/ic_launcher_monochrome.xml").write_text(
-              pathlib.Path("android-icon-assets/drawable/ic_launcher_monochrome.xml").read_text()
-          )
-          for source in pathlib.Path("android-icon-assets/mipmap-anydpi-v26").glob("*.xml"):
-              (res / "mipmap-anydpi-v26" / source.name).write_text(source.read_text())
-
           strings = res / "values/strings.xml"
           strings.parent.mkdir(parents=True, exist_ok=True)
           if strings.exists():
@@ -199,7 +189,6 @@ jobs:
               set_string("custom_url_scheme", "com.dsearch.app")
           tree.write(strings, encoding="utf-8", xml_declaration=True)
           PY
-
       - name: Verify native app identity and launcher resources
         run: |
           python3 - <<'PY'
@@ -210,35 +199,56 @@ jobs:
           cap = json.loads(pathlib.Path("android/app/src/main/assets/capacitor.config.json").read_text())
           assert cap["appName"] == "Desesrch-apk", cap["appName"]
           assert cap["appId"] == "com.dsearch.app", cap["appId"]
-          assert cap["plugins"]["SystemBars"]["insetsHandling"] == "css"
-          required = [
-              "android/app/src/main/res/drawable/ic_launcher_foreground.xml",
-              "android/app/src/main/res/drawable/ic_launcher_background.xml",
-              "android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml",
-              "android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml",
-          ]
-          for file in required:
-              path = pathlib.Path(file)
-              assert path.is_file() and path.stat().st_size > 0, f"Missing: {file}"
-          ET.parse(required[0])
-          print("Native identity and adaptive launcher icon resources verified.")
-          PY
-
-      - name: Set CI app version
-        env:
-          ANDROID_VERSION_CODE: ${{ github.run_number }}
-          ANDROID_VERSION_NAME: 0.1.${{ github.run_number }}
+      - name: Verify native app identity and actual launcher icon resources
         run: |
-          node --input-type=module <<'NODE'
-          import fs from 'node:fs';
+          python3 - <<'PY'
+          import json, pathlib, xml.etree.ElementTree as ET
+          from PIL import Image
 
-          const path = 'android/app/build.gradle';
-          let gradle = fs.readFileSync(path, 'utf8');
-          if (!/versionCode\s+\d+/.test(gradle) || !/versionName\s+['"][^'"]+['"]/.test(gradle)) {
-            throw new Error('Could not locate Android versionCode/versionName in generated Gradle file.');
+          root = ET.parse("android/app/src/main/res/values/strings.xml").getroot()
+          app_name = root.find("string[@name='app_name']")
+          assert app_name is not None and app_name.text == "Desesrch-apk", app_name.text if app_name is not None else "missing app_name"
+          cap = json.loads(pathlib.Path("android/app/src/main/assets/capacitor.config.json").read_text())
+          assert cap["appName"] == "Desesrch-apk", cap["appName"]
+          assert cap["appId"] == "com.dsearch.app", cap["appId"]
+          assert cap["plugins"]["SystemBars"]["insetsHandling"] == "css"
+
+          android_ns = "{http://schemas.android.com/apk/res/android}"
+          manifest = ET.parse("android/app/src/main/AndroidManifest.xml").getroot()
+          application = manifest.find("application")
+          assert application is not None, "Missing application element in AndroidManifest.xml"
+          assert application.get(android_ns + "icon") == "@mipmap/ic_launcher", application.attrib
+          assert application.get(android_ns + "roundIcon") == "@mipmap/ic_launcher_round", application.attrib
+
+          densities = {
+              "mdpi": (48, 108),
+              "hdpi": (72, 162),
+              "xhdpi": (96, 216),
+              "xxhdpi": (144, 324),
+              "xxxhdpi": (192, 432),
           }
-          gradle = gradle
-            .replace(/versionCode\s+\d+/, `versionCode ${process.env.ANDROID_VERSION_CODE}`)
+          for density, (legacy_size, adaptive_size) in densities.items():
+              folder = pathlib.Path(f"android/app/src/main/res/mipmap-{density}")
+              expected = {
+                  "ic_launcher.png": (legacy_size, legacy_size),
+                  "ic_launcher_round.png": (legacy_size, legacy_size),
+                  "ic_launcher_foreground.png": (adaptive_size, adaptive_size),
+              }
+              for name, dimensions in expected.items():
+                  image_path = folder / name
+                  assert image_path.is_file(), f"Missing launcher image: {image_path}"
+                  with Image.open(image_path) as image:
+                      assert image.size == dimensions, f"{image_path}: expected {dimensions}, got {image.size}"
+
+          for name in ("ic_launcher.xml", "ic_launcher_round.xml"):
+              adaptive = ET.parse(f"android/app/src/main/res/mipmap-anydpi-v26/{name}").getroot()
+              children = {child.tag: child.attrib for child in adaptive}
+              assert adaptive.tag == "adaptive-icon", name
+              assert children["{http://schemas.android.com/apk/res/android}foreground"][android_ns + "drawable"] == "@mipmap/ic_launcher_foreground"
+              assert children["{http://schemas.android.com/apk/res/android}background"][android_ns + "drawable"] == "@drawable/ic_launcher_background"
+          print("Native identity, manifest icon references and all launcher PNG densities verified.")
+          PY
+OID_VERSION_CODE}`)
             .replace(/versionName\s+['"][^'"]+['"]/, `versionName "${process.env.ANDROID_VERSION_NAME}"`);
           fs.writeFileSync(path, gradle);
           NODE
@@ -247,37 +257,49 @@ jobs:
         working-directory: android
         run: ./gradlew --no-daemon assembleDebug
 
+      - name: Verify packaged launcher icon
+        run: |
+          apk="android/app/build/outputs/apk/debug/app-debug.apk"
+          aapt="$ANDROID_HOME/build-tools/36.0.0/aapt"
+          "$aapt" dump badging "$apk" | tee /tmp/dsearch-apk-badging.txt
+          grep -Eq "^application-icon-[0-9]+:'res/mipmap-.*ic_launcher\\.png'$" /tmp/dsearch-apk-badging.txt
+
       - name: Create checksums and build metadata
         env:
           APP_VERSION: 0.1.${{ github.run_number }}
           DSEARCH_COMMIT: ${{ github.sha }}
         run: |
-          apk="android/app/build/outputs/apk/debug/app-debug.apk"
-          sha256sum "$apk" > "$apk.sha256"
+          source_apk="android/app/build/outputs/apk/debug/app-debug.apk"
+          mkdir -p artifacts
+          cp "$source_apk" artifacts/Dsearch.apk
+          sha256sum artifacts/Dsearch.apk > artifacts/Dsearch.apk.sha256
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
           const sip = JSON.parse(fs.readFileSync('public/sip01-revision.json', 'utf8'));
           fs.writeFileSync(
-            'android/app/build/outputs/apk/debug/build-info.json',
+            'artifacts/build-info.json',
             JSON.stringify({
               app: 'Dsearch',
+              androidDisplayName: 'Desesrch-apk',
               packageId: 'com.dsearch.app',
               appVersion: process.env.APP_VERSION,
               dsearchCommit: process.env.DSEARCH_COMMIT,
               sip01Version: sip.version,
               sip01Commit: sip.commit,
+              sip01SourceTag: 'dsearch-apk/1',
+              nostrClientTag: 'Dsearch APK',
               buildType: 'debug',
-            }, null, 2) + '\n',
+            }, null, 2) + '\\n',
           );
           NODE
 
       - name: Upload installable debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: dsearch-android-debug-${{ github.run_number }}
+          name: Dsearch-APK-${{ github.run_number }}
           path: |
-            android/app/build/outputs/apk/debug/app-debug.apk
-            android/app/build/outputs/apk/debug/app-debug.apk.sha256
-            android/app/build/outputs/apk/debug/build-info.json
+            artifacts/Dsearch.apk
+            artifacts/Dsearch.apk.sha256
+            artifacts/build-info.json
           if-no-files-found: error
           retention-days: 30
