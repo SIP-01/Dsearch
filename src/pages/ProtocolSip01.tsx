@@ -4,6 +4,7 @@ import { ExternalLink, FileText } from 'lucide-react';
 import { Layout } from '@/components/Layout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { SIP01_CURRENT_VERSION } from '@/lib/sip01Version';
 
 export default function ProtocolSip01() {
   useSeoMeta({
@@ -17,7 +18,7 @@ export default function ProtocolSip01() {
         <p className="text-xs text-muted-foreground mb-2 font-mono">Protocol → SIP-01</p>
         <div className="flex items-center gap-3 mb-2 flex-wrap">
           <h1 className="text-3xl font-bold tracking-tight">SIP-01 — Web Index Observations</h1>
-          <Badge variant="default" className="text-[10px]">v1.2</Badge>
+          <Badge variant="default" className="text-[10px]">{`v${SIP01_CURRENT_VERSION}`}</Badge>
           <Badge variant="outline" className="text-[10px]">kind 39697</Badge>
         </div>
         <p className="text-muted-foreground mb-8 leading-relaxed max-w-2xl">
@@ -148,7 +149,7 @@ export default function ProtocolSip01() {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-primary/30 bg-primary/5 hover:bg-primary/10 text-sm font-medium text-primary transition-colors"
             >
-              Canonical spec (v1.2)
+              Canonical spec (v{SIP01_CURRENT_VERSION})
               <ExternalLink className="w-3 h-3" />
             </a>
             <a
