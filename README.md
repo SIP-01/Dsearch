@@ -263,7 +263,7 @@ Dsearch can be packaged as a native Android app with Capacitor while the existin
 
 ### Build locally
 
-Use Node.js 24 or newer, Java 21, and an Android SDK installation. Then run:
+Use Node.js 24 or newer, Java 21, Python 3, Pillow, and an Android SDK installation. Install Pillow once with `python3 -m pip install --user Pillow`, then run:
 
 ```bash
 npm ci
@@ -282,7 +282,7 @@ cd android
 ./gradlew assembleDebug
 ```
 
-The debug APK is written to `android/app/build/outputs/apk/debug/app-debug.apk`.
+The debug APK is also copied to `Dsearch.apk` in the repository root. Android launcher images are generated from the same `public/brand/pwa-icon.png` used by the PWA.
 
 GitHub Actions also builds a debug APK on relevant pushes to `main` and the Android development branch. It checks the canonical `SIP-01/SIP-01` repository every six hours; a changed upstream commit is recorded in `src/lib/sip01Version.ts` and `public/sip01-revision.json`, then the Android build runs. Download the APK from the workflow run's **Artifacts** section.
 
