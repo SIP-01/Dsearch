@@ -55,13 +55,13 @@ export function Layout({ children, minimal = false }: LayoutProps) {
 
       {/* Header */}
       <header className={cn(
-        'sticky top-0 z-40 border-b border-border/50 backdrop-blur-xl bg-background/80',
+        'sticky top-0 z-40 border-b border-border/50 backdrop-blur-xl bg-background/80 app-safe-header',
         minimal && 'border-transparent bg-transparent backdrop-blur-none',
       )}>
         <div className="container flex items-center justify-between h-14 gap-4">
-          <Link to="/" className="flex items-center gap-2.5 shrink-0 group" aria-label="Dsearch home">
+          <Link to="/" className="flex items-center gap-2 shrink-0 group" aria-label="Dsearch home">
             <LogoMark className="w-8 h-8 rounded-lg group-hover:scale-105 transition-transform" />
-            <span className="font-semibold text-lg tracking-tight">
+            <span className="font-semibold text-base sm:text-lg tracking-tight">
               <span className="text-primary">D</span>
               <span className="text-foreground">search</span>
             </span>
@@ -106,7 +106,7 @@ export function Layout({ children, minimal = false }: LayoutProps) {
               <span className="hidden sm:inline">Submit</span>
             </Button>
 
-            <LoginArea className="max-w-48" />
+            <LoginArea className="max-w-[7.5rem] sm:max-w-48" />
 
             {/* Mobile menu — the whole ecosystem, reachable on every screen.
                 The desktop hub nav above is hidden below lg; without this,
