@@ -24,7 +24,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: dsearch-android-${{ github.ref }}
+  group: dsearch-android-v2-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
