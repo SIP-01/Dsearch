@@ -135,9 +135,6 @@ jobs:
       - name: Install web dependencies
         run: npm ci --prefer-offline --no-audit --no-fund
 
-      - name: Type-check, test and build web app
-        run: npm test
-
       - name: Install Capacitor 9 build tooling in isolation
         run: |
           mkdir -p .capacitor-build-tools
@@ -148,6 +145,9 @@ jobs:
           mkdir -p node_modules/@capacitor
           ln -s "$GITHUB_WORKSPACE/.capacitor-build-tools/node_modules/@capacitor/core" node_modules/@capacitor/core
           ln -s "$GITHUB_WORKSPACE/.capacitor-build-tools/node_modules/@capacitor/android" node_modules/@capacitor/android
+
+      - name: Type-check, test and build web app
+        run: npm test
 
       - name: Generate the Android project
         run: ./.capacitor-build-tools/node_modules/.bin/cap add android
