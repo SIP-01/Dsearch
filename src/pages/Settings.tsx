@@ -53,6 +53,7 @@ import { COMMON_LANGUAGES, getBrowserLanguage, normalizeLangCode } from '@/lib/l
 import type { PoolInstance, InstanceOrigin } from '@/lib/searxngInstances';
 import type { Theme, AccentColor } from '@/contexts/AppContext';
 import { cn } from '@/lib/utils';
+import { BrowserSearchSetup } from '@/components/BrowserSearchSetup';
 
 /* ------------------------------------------------------------------ */
 /* Theme                                                               */
@@ -2149,6 +2150,7 @@ export default function Settings() {
         <Tabs defaultValue="general">
           <TabsList className="mb-8 flex-wrap h-auto">
             <TabsTrigger value="general">General</TabsTrigger>
+            <TabsTrigger value="browser">Browser search</TabsTrigger>
             <TabsTrigger value="engines">Engines</TabsTrigger>
             <TabsTrigger value="searxng">SearXNG</TabsTrigger>
             <TabsTrigger value="brave">Brave</TabsTrigger>
@@ -2167,6 +2169,11 @@ export default function Settings() {
             <LanguageSection />
             <Separator className="mb-10" />
             <PrivacySection />
+          </TabsContent>
+
+          {/* Browser-by-browser search provider setup */}
+          <TabsContent value="browser">
+            <BrowserSearchSetup />
           </TabsContent>
 
           {/* Engine toggles */}
