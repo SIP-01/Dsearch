@@ -155,6 +155,20 @@ jobs:
       - name: Sync the built Dsearch app into Android
         run: ./.capacitor-build-tools/node_modules/.bin/cap sync android
 
+      - name: Install Dsearch Android icon and label assets
+        run: |
+          mkdir -p android/app/src/main/res/drawable android/app/src/main/res/mipmap-anydpi-v26
+          cp android-icon-assets/drawable/* android/app/src/main/res/drawable/
+          cp android-icon-assets/mipmap-anydpi-v26/* android/app/src/main/res/mipmap-anydpi-v26/
+          cat > android/app/src/main/res/values/strings.xml <<'XML'
+          <resources>
+              <string name="app_name">Desesrch-apk</string>
+              <string name="title_activity_main">Desesrch-apk</string>
+              <string name="package_name">com.dsearch.app</string>
+              <string name="custom_url_scheme">com.dsearch.app</string>
+          </resources>
+          XML
+
       - name: Set CI app version
         env:
           ANDROID_VERSION_CODE: ${{ github.run_number }}
