@@ -157,26 +157,72 @@ jobs:
 
       - name: Install Dsearch Android icon and label assets
         run: |
-          mkdir -p android/app/src/main/res/drawable android/app/src/main/res/mipmap-anydpi-v26
-          cp android-icon-assets/drawable/* android/app/src/main/res/drawable/
-          cp android-icon-assets/mipmap-anydpi-v26/* android/app/src/main/res/mipmap-anydpi-v26/
-          cat > android/app/src/main/res/values/strings.xml <<'XML'
-          <resources>
-              <string name="app_name">Desesrch-apk</string>
-              <string name="title_activity_main">Desesrch-apk</string>
-              <string name="package_name">com.dsearch.app</string>
-              <string name="custom_url_scheme">com.dsearch.app</string>
-          </resources>
-          XML
+          python3 - <<'PY'
+          import pathlib
+          import xml.etree.ElementTree as ET
+
+          res = pathlib.Path("android/app/src/main/res")
+          (res / "drawable").mkdir(parents=True, exist_ok=True)
+          (res / "mipmap-anydpi-v26").mkdir(parents=True, exist_ok=True)
+          (res / "drawable/ic_launcher_background.xml").write_text(
+              pathlib.Path("android-icon-assets/drawable/ic_launcher_background.xml").read_text()
+          )
+          (res / "drawable/ic_launcher_foreground.xml").write_text(
+              pathlib.Path("android-icon-assets/drawable/ic_launcher_foreground.xml").read_text()
+          )
+          (res / "drawable/ic_launcher_monochrome.xml").write_text(
+              pathlib.Path("android-icon-assets/drawable/ic_launcher_monochrome.xml").read_text()
+          )
+          for source in pathlib.Path("android-icon-assets/mipmap-anydpi-v26").glob("*.xml"):
+              (res / "mipmap-anydpi-v26" / source.name).write_text(source.read_text())
+
+          strings = res / "values/strings.xml"
+          strings.parent.mkdir(parents=True, exist_ok=True)
+          if strings.exists():
+              tree = ET.parse(strings)
+              root = tree.getroot()
+          else:
+              root = ET.Element("resources")
+              tree = ET.ElementTree(root)
+
+          def set_string(name, value):
+              item = root.find(f"string[@name='{name}']")
+              if item is None:
+                  item = ET.SubElement(root, "string", {"name": name})
+              item.text = value
+
+          set_string("app_name", "Desesrch-apk")
+          set_string("title_activity_main", "Desesrch-apk")
+          if root.find("string[@name='package_name']") is None:
+              set_string("package_name", "com.dsearch.app")
+          if root.find("string[@name='custom_url_scheme']") is None:
+              set_string("custom_url_scheme", "com.dsearch.app")
+          tree.write(strings, encoding="utf-8", xml_declaration=True)
+          PY
 
       - name: Verify native app identity and launcher resources
         run: |
-          grep -q '<string name="app_name">Desesrch-apk</string>' android/app/src/main/res/values/strings.xml
-          grep -q '"appName": "Desesrch-apk"' android/app/src/main/assets/capacitor.config.json
-          test -f android/app/src/main/res/drawable/ic_launcher_foreground.xml
-          test -f android/app/src/main/res/drawable/ic_launcher_background.xml
-          test -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
-          grep -q 'SystemBars' android/app/src/main/assets/capacitor.config.json
+          python3 - <<'PY'
+          import json, pathlib, xml.etree.ElementTree as ET
+          root = ET.parse("android/app/src/main/res/values/strings.xml").getroot()
+          app_name = root.find("string[@name='app_name']")
+          assert app_name is not None and app_name.text == "Desesrch-apk", app_name.text if app_name is not None else "missing app_name"
+          cap = json.loads(pathlib.Path("android/app/src/main/assets/capacitor.config.json").read_text())
+          assert cap["appName"] == "Desesrch-apk", cap["appName"]
+          assert cap["appId"] == "com.dsearch.app", cap["appId"]
+          assert cap["plugins"]["SystemBars"]["insetsHandling"] == "css"
+          required = [
+              "android/app/src/main/res/drawable/ic_launcher_foreground.xml",
+              "android/app/src/main/res/drawable/ic_launcher_background.xml",
+              "android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml",
+              "android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml",
+          ]
+          for file in required:
+              path = pathlib.Path(file)
+              assert path.is_file() and path.stat().st_size > 0, f"Missing: {file}"
+          ET.parse(required[0])
+          print("Native identity and adaptive launcher icon resources verified.")
+          PY
 
       - name: Set CI app version
         env:
