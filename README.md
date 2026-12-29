@@ -253,3 +253,34 @@ MIT
 Dsearch now includes a `/knowledge-vault` ecosystem page linking to [Open Knowledge Vault](https://open-knowledge-vault-sip-01.vercel.app/). The Vault is the preservation layer for rights-cleared knowledge: bibliographic metadata, explicit rights evidence, SHA-256 verified Blossom replicas and signed Nsite snapshots.
 
 This is an ecosystem entry point, not yet a Vault event ingestion adapter. SIP-01 kind 39697 remains a web-observation event; Orbstr kind 39698 remains a separate capability profile; Vault NIP-5A kinds 35128/5128 and Blossom objects retain their own schemas and roles. Do not equate metadata discovery with permission to redistribute. Signing stays in NIP-07/NIP-55 signers; never collect an `nsec`.
+
+
+---
+
+## Android app (APK)
+
+Dsearch can be packaged as a native Android app with Capacitor while the existing website and PWA remain available. The Android package ID is `com.dsearch.app`; keep it unchanged after the first public install.
+
+### Build locally
+
+Use Node.js 24 or newer, Java 21, and an Android SDK installation. Then run:
+
+```bash
+npm ci
+npm install --no-save --package-lock=false @capacitor/core@^9 @capacitor/android@^9 @capacitor/cli@^9
+npm run build
+npx cap add android
+npx cap sync android
+cd android
+./gradlew assembleDebug
+```
+
+The debug APK is written to `android/app/build/outputs/apk/debug/app-debug.apk`.
+
+GitHub Actions also builds a debug APK on relevant pushes to `main` and the Android development branch. It checks the canonical `SIP-01/SIP-01` repository every six hours; a changed upstream commit is recorded in `src/lib/sip01Version.ts` and `public/sip01-revision.json`, then the Android build runs. Download the APK from the workflow run's **Artifacts** section.
+
+**Build status and signing:** this first pipeline produces a debug-signed APK for device testing. It is not a Play Store release and debug builds from separate hosted runners do not share a persistent signing identity, so a later debug APK may require uninstalling the previous debug build first. A stable release signing key must be configured as protected GitHub Actions secrets before distributing upgradeable release APKs or enabling in-app installation of updates. Never commit a release keystore or its passwords.
+
+### Set Dsearch as a browser search engine
+
+Use **Settings → Browser search** in the app. Copy `https://dsearch.com/?q=%s` and add it in each browser that supports custom search providers. Browser preferences are controlled separately; Android does not expose a single setting that can change every browser's address-bar search engine.
