@@ -13,6 +13,8 @@ on:
       - "package.json"
       - "package-lock.json"
       - "README.md"
+      - "scripts/**"
+      - "android-icon-assets/**"
       - ".github/workflows/android-apk.yml"
   schedule:
     - cron: "17 */6 * * *"
@@ -189,16 +191,7 @@ jobs:
               set_string("custom_url_scheme", "com.dsearch.app")
           tree.write(strings, encoding="utf-8", xml_declaration=True)
           PY
-      - name: Verify native app identity and launcher resources
-        run: |
-          python3 - <<'PY'
-          import json, pathlib, xml.etree.ElementTree as ET
-          root = ET.parse("android/app/src/main/res/values/strings.xml").getroot()
-          app_name = root.find("string[@name='app_name']")
-          assert app_name is not None and app_name.text == "Desesrch-apk", app_name.text if app_name is not None else "missing app_name"
-          cap = json.loads(pathlib.Path("android/app/src/main/assets/capacitor.config.json").read_text())
-          assert cap["appName"] == "Desesrch-apk", cap["appName"]
-          assert cap["appId"] == "com.dsearch.app", cap["appId"]
+
       - name: Verify native app identity and actual launcher icon resources
         run: |
           python3 - <<'PY'
@@ -244,12 +237,27 @@ jobs:
               adaptive = ET.parse(f"android/app/src/main/res/mipmap-anydpi-v26/{name}").getroot()
               children = {child.tag: child.attrib for child in adaptive}
               assert adaptive.tag == "adaptive-icon", name
-              assert children["{http://schemas.android.com/apk/res/android}foreground"][android_ns + "drawable"] == "@mipmap/ic_launcher_foreground"
-              assert children["{http://schemas.android.com/apk/res/android}background"][android_ns + "drawable"] == "@drawable/ic_launcher_background"
+              assert children[android_ns + "foreground"][android_ns + "drawable"] == "@mipmap/ic_launcher_foreground"
+              assert children[android_ns + "background"][android_ns + "drawable"] == "@drawable/ic_launcher_background"
           print("Native identity, manifest icon references and all launcher PNG densities verified.")
           PY
-OID_VERSION_CODE}`)
-            .replace(/versionName\s+['"][^'"]+['"]/, `versionName "${process.env.ANDROID_VERSION_NAME}"`);
+
+      - name: Set CI app version
+        env:
+          ANDROID_VERSION_CODE: ${{ github.run_number }}
+          ANDROID_VERSION_NAME: 0.1.${{ github.run_number }}
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+
+          const path = 'android/app/build.gradle';
+          let gradle = fs.readFileSync(path, 'utf8');
+          if (!/versionCode\\s+\\d+/.test(gradle) || !/versionName\\s+['\"][^'\"]+['\"]/.test(gradle)) {
+            throw new Error('Could not locate Android versionCode/versionName in generated Gradle file.');
+          }
+          gradle = gradle
+            .replace(/versionCode\\s+\\d+/, `versionCode ${process.env.ANDROID_VERSION_CODE}`)
+            .replace(/versionName\\s+['\"][^'\"]+['\"]/, `versionName "${process.env.ANDROID_VERSION_NAME}"`);
           fs.writeFileSync(path, gradle);
           NODE
 
@@ -269,28 +277,24 @@ OID_VERSION_CODE}`)
           APP_VERSION: 0.1.${{ github.run_number }}
           DSEARCH_COMMIT: ${{ github.sha }}
         run: |
-          source_apk="android/app/build/outputs/apk/debug/app-debug.apk"
           mkdir -p artifacts
-          cp "$source_apk" artifacts/Dsearch.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk artifacts/Dsearch.apk
           sha256sum artifacts/Dsearch.apk > artifacts/Dsearch.apk.sha256
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
           const sip = JSON.parse(fs.readFileSync('public/sip01-revision.json', 'utf8'));
-          fs.writeFileSync(
-            'artifacts/build-info.json',
-            JSON.stringify({
-              app: 'Dsearch',
-              androidDisplayName: 'Desesrch-apk',
-              packageId: 'com.dsearch.app',
-              appVersion: process.env.APP_VERSION,
-              dsearchCommit: process.env.DSEARCH_COMMIT,
-              sip01Version: sip.version,
-              sip01Commit: sip.commit,
-              sip01SourceTag: 'dsearch-apk/1',
-              nostrClientTag: 'Dsearch APK',
-              buildType: 'debug',
-            }, null, 2) + '\\n',
-          );
+          fs.writeFileSync('artifacts/build-info.json', JSON.stringify({
+            app: 'Dsearch',
+            androidDisplayName: 'Desesrch-apk',
+            packageId: 'com.dsearch.app',
+            appVersion: process.env.APP_VERSION,
+            dsearchCommit: process.env.DSEARCH_COMMIT,
+            sip01Version: sip.version,
+            sip01Commit: sip.commit,
+            sip01SourceTag: 'dsearch-apk/1',
+            nostrClientTag: 'Dsearch APK',
+            buildType: 'debug',
+          }, null, 2) + String.fromCharCode(10));
           NODE
 
       - name: Upload installable debug APK
