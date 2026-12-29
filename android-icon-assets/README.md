@@ -1,10 +1,10 @@
 # Android launcher icon assets
 
-These vector XML assets are copied into the generated Capacitor Android project before Gradle packaging:
-- drawable/ic_launcher_background.xml
-- drawable/ic_launcher_foreground.xml
-- drawable/ic_launcher_monochrome.xml
-- mipmap-anydpi-v26/ic_launcher.xml
-- mipmap-anydpi-v26/ic_launcher_round.xml
+Dsearch uses the known-good PWA image at `public/brand/pwa-icon.png` as the single source of truth for Android launcher artwork.
 
-The mark follows the master Dsearch magnifier/network logo in `public/brand/icon.svg`, using the project’s teal/navy colors over its midnight background. The installed app and PWA therefore share the same brand symbol.
+Run `python3 scripts/prepare-android-icons.py` after Capacitor generates the Android project. The script replaces Capacitor placeholder icons with:
+- Legacy launcher and round icons at mdpi, hdpi, xhdpi, xxhdpi and xxxhdpi.
+- Adaptive foreground PNG layers at the corresponding 108dp density sizes.
+- Adaptive icon XML, the shared midnight background and the Android 13 monochrome layer.
+
+The application manifest must reference `@mipmap/ic_launcher` and `@mipmap/ic_launcher_round`. CI checks those references and verifies that the generated PNG resources are present at their expected sizes.
