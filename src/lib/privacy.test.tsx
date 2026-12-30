@@ -3,9 +3,9 @@
  * privacy-oriented, pinned so no future refactor silently breaks them.
  *
  * 1. Query-class routing (audit: "special queries must never leak"):
- *    a NIP-19 id, NIP-05 address, URL, or math expression must NEVER be
- *    sent to clearnet engine providers (SearXNG/DDG/Brave/Wikipedia/HN/
- *    StackOverflow/Tor). Math runs zero providers. Text stays unrestricted.
+ *    NIP-19 identifiers and NIP-05 addresses stay on Nostr; math runs no
+ *    providers. URLs and text use enabled providers in Standard Mode, while
+ *    Privacy Mode still restricts them to Nostr-tier providers.
  *
  * 2. URL sanitization (audit: "harden external URL handling"): only
  *    https/http (+ magnet with an xt hash) may become clickable result
@@ -16,7 +16,7 @@ import { render } from '@testing-library/react';
 
 import { classifyQuery, providerAllowlistFor } from '@/lib/queryClassify';
 import { sanitizeUrl, sanitizeResultUrl, sanitizePublicUrl } from '@/lib/sanitizeUrl';
-import { ALL_PROVIDERS } from '@/lib/providers/registry';
+import { getProvidersForPrivacy } from '@/lib/providers/registry';
 import { UnifiedResultCard } from '@/components/UnifiedResultCard';
 import type { SearchResult } from '@/lib/providers/types';
 
@@ -72,18 +72,16 @@ describe('query classification privacy (no leaks to external engines)', () => {
     }
   });
 
-  it('routes URLs to the Nostr-tier index providers only', () => {
+  it('searches pasted URLs with enabled web providers in Standard Mode, but stays Nostr-only in Privacy Mode', () => {
     expect(classifyQuery('https://example.com/some/page')).toBe('url');
-    const allow = providerAllowlistFor('url');
-    expect(allow).toBeDefined();
-    for (const engine of EXTERNAL_ENGINES) {
-      expect(allow!.has(engine), `URL must not reach ${engine}`).toBe(false);
-    }
-    // The URL lookup path must stay inside the Nostr network.
-    for (const id of allow!) {
-      const provider = ALL_PROVIDERS.find((p) => p.id === id);
-      expect(provider?.privacy, `${id} must be Nostr-tier`).toBe('nostr');
-    }
+    expect(providerAllowlistFor('url')).toBeUndefined();
+
+    const standardProviders = getProvidersForPrivacy('web', false);
+    expect(standardProviders.some((provider) => provider.privacy !== 'nostr')).toBe(true);
+
+    const privacyProviders = getProvidersForPrivacy('web', true);
+    expect(privacyProviders.length).toBeGreaterThan(0);
+    expect(privacyProviders.every((provider) => provider.privacy === 'nostr')).toBe(true);
   });
 
   it('routes math to NO providers at all (the calculator is local)', () => {
