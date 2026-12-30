@@ -6,6 +6,7 @@ import App from './App';
    Keep the app shell's Nostr sync offline so Node's WebSocket implementation
    cannot outlive the jsdom Event realm after the test completes. */
 vi.mock('@/components/NostrSync', () => ({ NostrSync: () => null }));
+vi.mock('@/components/ReferralCapture', () => ({ ReferralCapture: () => null }));
 vi.mock('@/components/NostrProvider', () => ({ default: ({ children }: { children: React.ReactNode }) => children }));
 vi.mock('@nostrify/react/login', () => ({ NostrLoginProvider: ({ children }: { children: React.ReactNode }) => children }));
 
