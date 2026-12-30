@@ -18,6 +18,7 @@ import { getBrowserLanguage } from '@/lib/languageFilter';
 import { ENGINE_PROFILE } from '@/lib/engine/profile';
 import { readStoredWithLegacy } from '@/lib/dsearchProtocol';
 import AppRouter from './AppRouter';
+import { installSearchReturnCache } from '@/lib/searchReturnCache';
 
 // One-time localStorage migration: the app config moved from the generic
 // `nostr:app-config` key to the engine-namespaced `dsearch:app-config`.
@@ -42,6 +43,10 @@ const queryClient = new QueryClient({
     },
   },
 });
+
+// Restore only completed Standard Mode search results on Android Back navigation.
+// The cache is session-scoped, one-use and excludes AI/account data.
+installSearchReturnCache(queryClient);
 
 const defaultConfig: AppConfig = {
   theme: ENGINE_PROFILE.branding.defaultTheme,
