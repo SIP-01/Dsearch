@@ -28,6 +28,15 @@ jobs:
       - name: Install locked dependencies
         run: npm ci
 
+      - name: Install Capacitor core in isolation for native-aware TypeScript
+        run: |
+          mkdir -p .capacitor-build-tools
+          cd .capacitor-build-tools
+          printf '{"name":"dsearch-capacitor-build-tools","private":true,"version":"1.0.0"}\n' > package.json
+          npm install --no-audit --no-fund @capacitor/core@^9
+          cd "$GITHUB_WORKSPACE"
+          mkdir -p node_modules/@capacitor
+          ln -s "$GITHUB_WORKSPACE/.capacitor-build-tools/node_modules/@capacitor/core" node_modules/@capacitor/core
       - name: Type-check, test and build
         run: npm test
       - name: Lint audit (non-blocking while existing baseline is cleaned)

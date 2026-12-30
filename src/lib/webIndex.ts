@@ -20,7 +20,7 @@
  */
 import type { NostrEvent } from '@nostrify/nostrify';
 
-import { ENGINE_PROFILE } from '@/lib/engine/profile';
+import { getDsearchAppIdentity } from '@/lib/appIdentity';
 import type { SearchResult } from '@/lib/providers/types';
 
 /** Web Index Observation kind (addressable). Draft allocation — see spec §2. */
@@ -401,8 +401,8 @@ export function observationFromResult(result: SearchResult): IndexObservationInp
     image: result.thumbnail,
     tags: result.tags,
     published: result.timestamp,
-    // Attributed to this branded engine — see ENGINE_PROFILE.
-    source: ENGINE_PROFILE.search.indexerSource,
+    // Attribute the event to the actual runtime (website vs Android APK).
+    source: getDsearchAppIdentity().indexerSource,
   };
 }
 

@@ -2,6 +2,7 @@ import { useNostr } from "@nostrify/react";
 import { useMutation, type UseMutationResult } from "@tanstack/react-query";
 
 import { useCurrentUser } from "./useCurrentUser";
+import { getDsearchClientTag } from '@/lib/appIdentity';
 
 import type { NostrEvent } from "@nostrify/nostrify";
 
@@ -21,9 +22,10 @@ export function useNostrPublish(): UseMutationResult<
       if (user) {
         const tags = t.tags ?? [];
 
-        // Add the client tag if it doesn't exist
+        // NIP-89 client attribution must identify the app, not the WebView host
+        // (which is "localhost" inside the Android APK).
         if (location.protocol === "https:" && !tags.some(([name]) => name === "client")) {
-          tags.push(["client", location.hostname]);
+          tags.push(getDsearchClientTag());
         }
 
         const event = await user.signer.signEvent({

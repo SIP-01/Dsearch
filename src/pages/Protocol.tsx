@@ -5,6 +5,7 @@ import { ArrowRight, Code, FileText, ScrollText, Tags } from 'lucide-react';
 import { Layout } from '@/components/Layout';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { SIP01_CURRENT_VERSION } from '@/lib/sip01Version';
 
 export default function ProtocolPage() {
   useSeoMeta({
@@ -42,7 +43,7 @@ export default function ProtocolPage() {
             <div className="flex items-center gap-3 mb-2">
               <FileText className="w-5 h-5 text-primary" />
               <span className="text-lg font-semibold text-foreground">SIP-01</span>
-              <Badge variant="default" className="text-[10px]">v1.2 · current</Badge>
+              <Badge variant="default" className="text-[10px]">{`v${SIP01_CURRENT_VERSION} · current`}</Badge>
             </div>
             <p className="text-sm text-muted-foreground leading-relaxed mb-3">
               Web Index Observations — how a web document becomes a signed Nostr event

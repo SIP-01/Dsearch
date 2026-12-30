@@ -1,4 +1,5 @@
 import { createRoot } from 'react-dom/client';
+import { bootstrapNative } from '@/lib/nativeBootstrap';
 
 /**
  * Relay machinery (NRelay1/websocket-ts) occasionally lets an AbortError
@@ -27,6 +28,8 @@ import './index.css';
 
 import '@fontsource-variable/inter';
 import '@fontsource-variable/jetbrains-mono';
+
+bootstrapNative();
 
 createRoot(document.getElementById("root")!).render(
   <ErrorBoundary>

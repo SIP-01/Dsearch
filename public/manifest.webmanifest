@@ -1,6 +1,7 @@
 {
   "id": "/",
   "name": "Dsearch",
+  "display_override": ["standalone", "minimal-ui"],
   "short_name": "Dsearch",
   "description": "The community-driven search engine. Powered by Nostr, owned by no one.",
   "start_url": "/",
@@ -13,7 +14,7 @@
       "src": "/brand/pwa-icon.png",
       "sizes": "1024x1024",
       "type": "image/png",
-      "purpose": "any"
+      "purpose": "any maskable"
     }
   ]
 }

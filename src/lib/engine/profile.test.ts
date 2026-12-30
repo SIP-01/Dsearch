@@ -18,8 +18,7 @@ describe('engine profile', () => {
   it('keeps SIP-01 as a first-class search source with Dsearch attribution', () => {
     expect(ENGINE_PROFILE.search.sip01).toBe(true);
     expect(ENGINE_PROFILE.search.brave).toBe(true);
-    // SIP-01 observations are attributed to Dsearch.
-    expect(ENGINE_PROFILE.search.indexerSource).toBe('dsearch-web/1');
+    // Runtime-specific SIP-01 source IDs are tested in appIdentity.test.ts.
     expect(ENGINE_PROFILE.search.disabledProviders).not.toContain('web-index');
     expect(ENGINE_PROFILE.search.disabledProviders).not.toContain('searxng');
     expect(ENGINE_PROFILE.search.disabledProviders).not.toContain('duckduckgo');

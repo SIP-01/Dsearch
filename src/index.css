@@ -1,6 +1,35 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+/* Native Android SystemBars inject these CSS inset variables. They are unset
+   in browsers/PWAs, so the fallbacks keep the web layout unchanged. */
+:root {
+  --app-safe-top: max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px));
+  --app-safe-right: max(env(safe-area-inset-right, 0px), var(--safe-area-inset-right, 0px));
+  --app-safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px));
+  --app-safe-left: max(env(safe-area-inset-left, 0px), var(--safe-area-inset-left, 0px));
+}
+
+html, body, #root { min-height: 100%; }
+.app-shell { min-height: 100dvh; }
+.app-safe-header {
+  top: 0;
+  padding-top: var(--app-safe-top);
+  padding-left: var(--app-safe-left);
+  padding-right: var(--app-safe-right);
+}
+@supports not (height: 100dvh) {
+  .app-shell { min-height: 100vh; }
+}
+
+/* Android touch targets and narrow-screen layout hardening. */
+@media (max-width: 420px) {
+  .app-safe-header .container { padding-left: 0.75rem; padding-right: 0.75rem; }
+  .app-safe-header nav[aria-label="App"] { gap: 0.125rem; }
+  .app-safe-header nav[aria-label="App"] > * { flex-shrink: 0; }
+}
+
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {

@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build -l error && cp dist/index.html dist/404.html && echo 'Project built successfully!'",
-    "test": "tsc --noEmit && vitest run --reporter=dot --silent && vite build -l error && cp dist/index.html dist/404.html && echo 'All tests passed!'"
+    "test": "tsc --noEmit && vitest run --reporter=dot --silent && vite build -l error && cp dist/index.html dist/404.html && echo 'All tests passed!'",
+    "android:sync": "npm run build && ./.capacitor-build-tools/node_modules/.bin/cap sync android",
+    "android:build": "npm run android:sync && python3 scripts/prepare-android-icons.py && cd android && ./gradlew assembleDebug && cp app/build/outputs/apk/debug/app-debug.apk ../Dsearch.apk"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.2.8",

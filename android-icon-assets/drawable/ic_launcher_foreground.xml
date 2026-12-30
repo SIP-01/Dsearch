@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
+
+    <!-- Master Dsearch mark: magnifier around the decentralized D-network. -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#17A398"
+        android:strokeWidth="15"
+        android:strokeLineCap="round"
+        android:pathData="M593,559 L682,648 M609,543 L698,632" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#17A398"
+        android:strokeWidth="15"
+        android:pathData="M728,656 A22,22 0 1,1 684,656 A22,22 0 1,1 728,656" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#17A398"
+        android:strokeWidth="17"
+        android:pathData="M655,420 A185,185 0 1,1 285,420 A185,185 0 1,1 655,420" />
+
+    <!-- D-shaped node path and mesh cross-links. -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#17A398"
+        android:strokeWidth="5.5"
+        android:strokeLineCap="round"
+        android:pathData="M400,330 L398,392 L400,452 L404,508 L452,516 L512,484 L538,428 L530,368 L504,334 L470,318 L436,320 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#17A398"
+        android:strokeWidth="5.5"
+        android:pathData="M398,392 L470,318 M398,392 L466,404 L530,368 M466,404 L538,428 M466,404 L452,516 M400,452 L466,404 M400,452 L452,516 M504,334 L466,404 M512,484 L466,404" />
+
+    <!-- Teal network nodes. -->
+    <path
+        android:fillColor="#17A398"
+        android:pathData="
+            M413,330 A13,13 0 1,1 387,330 A13,13 0 1,1 413,330
+            M409,392 A11,11 0 1,1 387,392 A11,11 0 1,1 409,392
+            M413,452 A13,13 0 1,1 387,452 A13,13 0 1,1 413,452
+            M415,508 A11,11 0 1,1 393,508 A11,11 0 1,1 415,508
+            M446,320 A10,10 0 1,1 426,320 A10,10 0 1,1 446,320
+            M482,318 A12,12 0 1,1 458,318 A12,12 0 1,1 482,318
+            M514,334 A10,10 0 1,1 494,334 A10,10 0 1,1 514,334
+            M542,368 A12,12 0 1,1 518,368 A12,12 0 1,1 542,368
+            M551,428 A13,13 0 1,1 525,428 A13,13 0 1,1 551,428
+            M524,484 A12,12 0 1,1 500,484 A12,12 0 1,1 524,484
+            M463,516 A11,11 0 1,1 441,516 A11,11 0 1,1 463,516
+            M478,404 A12,12 0 1,1 454,404 A12,12 0 1,1 478,404" />
+
+    <!-- Navy outrider nodes. -->
+    <path
+        android:fillColor="#1B3A7A"
+        android:pathData="
+            M368,296 A12,12 0 1,1 344,296 A12,12 0 1,1 368,296
+            M354,462 A12,12 0 1,1 330,462 A12,12 0 1,1 354,462
+            M378,548 A12,12 0 1,1 354,548 A12,12 0 1,1 378,548
+            M448,566 A12,12 0 1,1 424,566 A12,12 0 1,1 448,566
+            M596,344 A12,12 0 1,1 572,344 A12,12 0 1,1 596,344
+            M422,272 A12,12 0 1,1 398,272 A12,12 0 1,1 422,272" />
+</vector>
