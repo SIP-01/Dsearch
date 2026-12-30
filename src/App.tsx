@@ -18,6 +18,7 @@ import { getBrowserLanguage } from '@/lib/languageFilter';
 import { ENGINE_PROFILE } from '@/lib/engine/profile';
 import { readStoredWithLegacy } from '@/lib/dsearchProtocol';
 import AppRouter from './AppRouter';
+import { installSearchReturnCache } from '@/lib/searchReturnCache';
 
 // One-time localStorage migration: the app config moved from the generic
 // `nostr:app-config` key to the engine-namespaced `dsearch:app-config`.
@@ -36,10 +37,16 @@ const queryClient = new QueryClient({
     queries: {
       refetchOnWindowFocus: false,
       staleTime: 60000, // 1 minute
-      gcTime: Infinity,
+      // Bound inactive search history so long mobile sessions do not grow the
+      // React Query cache without limit. Recent searches remain warm for 5 min.
+      gcTime: 5 * 60 * 1000,
     },
   },
 });
+
+// Restore only completed Standard Mode search results on Android Back navigation.
+// The cache is session-scoped, one-use and excludes AI/account data.
+installSearchReturnCache(queryClient);
 
 const defaultConfig: AppConfig = {
   theme: ENGINE_PROFILE.branding.defaultTheme,
@@ -88,7 +95,11 @@ export function App() {
               <ReferralCapture />
               <TooltipProvider>
                 <Toaster />
-                <Suspense>
+                <Suspense fallback={
+                  <div role="status" aria-live="polite" className="min-h-[40vh] grid place-items-center text-sm text-muted-foreground">
+                    Loading Dsearch…
+                  </div>
+                }>
                   <AppRouter />
                 </Suspense>
               </TooltipProvider>

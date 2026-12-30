@@ -3,9 +3,9 @@
  *
  * Drives two optimizations:
  *   1. Instant answers (NIP-19 entities, NIP-05 addresses, URLs, math).
- *   2. Provider skipping — a bare npub or a URL gets zero value from
- *      clearnet web providers, so we don't send it to them at all
- *      (faster + more private).
+ *   2. Provider skipping for specialized inputs. Nostr identifiers and math
+ *      avoid irrelevant external requests; pasted URLs retain their instant
+ *      answer while also searching enabled web providers for mentions.
  */
 import { nip19 } from 'nostr-tools';
 
@@ -49,13 +49,14 @@ export function classifyQuery(query: string): QueryClass {
 
 /**
  * Provider id allowlist per query class — which providers are worth running.
- * Returns undefined for "no restriction" (text queries).
+ * Returns undefined for "no query-class restriction" (text and URL queries).
+ * Privacy Mode and user-disabled provider settings are enforced separately.
  *
  * - math:   no providers at all (the calculator IS the answer)
  * - nip19:  only the Nostr provider (a bech32 id means nothing to clearnet engines)
  * - nip05:  Nostr only (mentions); the address resolves via instant answer
- * - url:    Nostr-tier only — the SIP-01 index, cache, community, and stakes
- *           answer "is this page indexed?"; web engines don't need a URL
+ * - url:    normal providers — retain the instant URL answer while also
+ *           searching the web for the URL; this is not a backlink index
  */
 export function providerAllowlistFor(cls: QueryClass): Set<string> | undefined {
   switch (cls) {
@@ -65,7 +66,6 @@ export function providerAllowlistFor(cls: QueryClass): Set<string> | undefined {
     case 'nip05':
       return new Set(['nostr']);
     case 'url':
-      return new Set(['web-index', 'cached-index', 'community', 'keyword-stakes', 'nostr']);
     case 'text':
       return undefined;
   }
