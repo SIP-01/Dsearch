@@ -8,6 +8,7 @@ import App from './App';
 vi.mock('@/components/NostrSync', () => ({ NostrSync: () => null }));
 vi.mock('@/components/ReferralCapture', () => ({ ReferralCapture: () => null }));
 vi.mock('@/components/auth/LoginArea', () => ({ LoginArea: () => null }));
+vi.mock('@/components/SubmitToIndex', () => ({ SubmitToIndex: () => null }));
 vi.mock('@/components/NostrProvider', () => ({ default: ({ children }: { children: React.ReactNode }) => children }));
 vi.mock('@nostrify/react/login', () => ({ NostrLoginProvider: ({ children }: { children: React.ReactNode }) => children }));
 
