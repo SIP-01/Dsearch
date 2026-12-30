@@ -36,7 +36,9 @@ const queryClient = new QueryClient({
     queries: {
       refetchOnWindowFocus: false,
       staleTime: 60000, // 1 minute
-      gcTime: Infinity,
+      // Bound inactive search history so long mobile sessions do not grow the
+      // React Query cache without limit. Recent searches remain warm for 5 min.
+      gcTime: 5 * 60 * 1000,
     },
   },
 });
@@ -88,7 +90,11 @@ export function App() {
               <ReferralCapture />
               <TooltipProvider>
                 <Toaster />
-                <Suspense>
+                <Suspense fallback={
+                  <div role="status" aria-live="polite" className="min-h-[40vh] grid place-items-center text-sm text-muted-foreground">
+                    Loading Dsearch…
+                  </div>
+                }>
                   <AppRouter />
                 </Suspense>
               </TooltipProvider>
