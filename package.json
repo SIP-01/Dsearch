@@ -11,6 +11,7 @@
     "android:build": "npm run android:sync && python3 scripts/prepare-android-icons.py && cd android && ./gradlew assembleDebug && cp app/build/outputs/apk/debug/app-debug.apk ../Dsearch.apk"
   },
   "dependencies": {
+    "@capacitor/core": "^9.2.1",
     "@fontsource-variable/inter": "^5.2.8",
     "@fontsource-variable/jetbrains-mono": "^5.2.8",
     "@nostrify/nostrify": "^0.52.2",
