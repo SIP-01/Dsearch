@@ -22,6 +22,24 @@ html, body, #root { min-height: 100%; }
   .app-shell { min-height: 100vh; }
 }
 
+
+/* Radix mobile navigation is portalled to the viewport, outside the header.
+   Apply the same native safe-area contract to the panel so it never paints
+   over Android's status icons/cutout or the bottom gesture area. */
+.app-safe-sheet {
+  top: var(--app-safe-top) !important;
+  bottom: var(--app-safe-bottom) !important;
+  height: auto !important;
+  max-height: calc(100dvh - var(--app-safe-top) - var(--app-safe-bottom));
+  padding-top: 0.25rem;
+  padding-bottom: max(1rem, var(--app-safe-bottom));
+}
+@supports not (height: 100dvh) {
+  .app-safe-sheet {
+    max-height: calc(100vh - var(--app-safe-top) - var(--app-safe-bottom));
+  }
+}
+
 /* Android touch targets and narrow-screen layout hardening. */
 @media (max-width: 420px) {
   .app-safe-header .container { padding-left: 0.75rem; padding-right: 0.75rem; }
