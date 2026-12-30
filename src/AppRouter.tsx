@@ -1,28 +1,55 @@
+import { lazy } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { ScrollToTop } from "./components/ScrollToTop";
 
 import Index from "./pages/Index";
-import Policy from "./pages/Policy";
-import About from "./pages/About";
-import Settings from "./pages/Settings";
-import Explore from "./pages/Explore";
-import Admin from "./pages/Admin";
-import Partners from "./pages/Partners";
-import RemoteLoginSuccess from "./pages/RemoteLoginSuccess";
-import NetworkPage from "./pages/Network";
-import BuildPage from "./pages/Build";
-import BuildCrawlstr from "./pages/BuildCrawlstr";
-import BuildIndexstr from "./pages/BuildIndexstr";
-import BuildRelay from "./pages/BuildRelay";
-import ProtocolPage from "./pages/Protocol";
-import ProtocolSip01 from "./pages/ProtocolSip01";
-import ProtocolSip02 from "./pages/ProtocolSip02";
-import CommunityPage from "./pages/Community";
-import DashboardPage from "./pages/Dashboard";
-import DocsPage from "./pages/Docs";
-import KnowledgeVaultPage from "./pages/KnowledgeVault";
-import { NIP19Page } from "./pages/NIP19Page";
-import NotFound from "./pages/NotFound";
+
+/* Keep the search route in the initial bundle. The ecosystem, settings and
+   admin screens are loaded only when visited, reducing first-load JS for
+   mobile web and the Android WebView. */
+const Policy = lazy(() => import("./pages/Policy"));
+const About = lazy(() => import("./pages/About"));
+const Settings = lazy(() => import("./pages/Settings"));
+const Explore = lazy(() => import("./pages/Explore"));
+const Admin = lazy(() => import("./pages/Admin"));
+const Partners = lazy(() => import("./pages/Partners"));
+const RemoteLoginSuccess = lazy(() => import("./pages/RemoteLoginSuccess"));
+const NetworkPage = lazy(() => import("./pages/Network"));
+const BuildPage = lazy(() => import("./pages/Build"));
+const BuildCrawlstr = lazy(() => import("./pages/BuildCrawlstr"));
+const BuildIndexstr = lazy(() => import("./pages/BuildIndexstr"));
+const BuildRelay = lazy(() => import("./pages/BuildRelay"));
+const ProtocolPage = lazy(() => import("./pages/Protocol"));
+const ProtocolSip01 = lazy(() => import("./pages/ProtocolSip01"));
+const ProtocolSip02 = lazy(() => import("./pages/ProtocolSip02"));
+const CommunityPage = lazy(() => import("./pages/Community"));
+const DashboardPage = lazy(() => import("./pages/Dashboard"));
+const DocsPage = lazy(() => import("./pages/Docs"));
+const KnowledgeVaultPage = lazy(() => import("./pages/KnowledgeVault"));
+const NIP19Page = lazy(() => import("./pages/NIP19Page").then(({ NIP19Page }) => ({ default: NIP19Page })));
+const NotFound = lazy(() => import("./pages/NotFound"));
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 export function AppRouter() {
   return (
